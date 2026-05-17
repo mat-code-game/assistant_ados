@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowUp AI - Ton Coach Lifestyle & Style</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <!-- Google Fonts Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="theme-color" content="#ec4899">
+    <link rel="apple-touch-icon" href="https://api.dicebear.com/7.x/shapes/png?seed=GlowUpAI&size=192">
+</head>
+<body>
+
+    <!-- Écran de Configuration Initiale -->
+    <div id="privacy-modal" class="modal" style="display: flex; flex-direction: column; background: var(--bg-dark); padding: 30px; text-align: center; z-index: 9999;">
+        <div id="step-1" style="max-width: 500px; margin: auto;">
+            <i data-lucide="sparkles" style="width: 65px; height: 65px; color: var(--primary); margin-bottom: 20px; filter: drop-shadow(0 0 15px var(--primary));"></i>
+            <h2 style="margin-bottom: 15px; font-weight: 900; font-size: 1.8rem;">Bienvenue sur GlowUp AI ✨</h2>
+            <p style="font-size: 0.95rem; opacity: 0.8; margin-bottom: 25px; line-height: 1.6;">
+                Ton compagnon IA 100% privé pour ton style, tes devoirs, ton bien-être et ton alimentation.<br><br>
+                Pour commencer, approuve notre 
+                <a href="#" id="open-privacy-policy-link" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">Politique de Confidentialité</a>.
+            </p>
+            <button id="accept-privacy" class="btn-action" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); width: 100%;">
+                Accepter et Continuer
+            </button>
+        </div>
+
+        <div id="step-2" style="max-width: 500px; margin: auto; display: none;">
+            <i data-lucide="key" style="width: 60px; height: 60px; color: #f59e0b; margin-bottom: 20px; filter: drop-shadow(0 0 10px #f59e0b);"></i>
+            <h2 style="margin-bottom: 15px; font-weight: 900;">Clé d'activation IA</h2>
+            <p style="font-size: 0.85rem; opacity: 0.8; margin-bottom: 20px; line-height: 1.5;">
+                Pour garantir une confidentialité absolue et une utilisation <strong>gratuite</strong>, saisis ta clé API Groq personnelle.
+            </p>
+            <a href="https://console.groq.com/keys" target="_blank" class="btn-secondary" style="margin-bottom: 15px; border-color: #f59e0b; color: #f59e0b; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; border-radius: 12px;">
+                <i data-lucide="external-link"></i> Obtenir ma clé gratuite
+            </a>
+            <input type="password" id="setup-api-key" placeholder="Collez votre clé gsk_..." style="width: 100%; padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; margin-bottom: 15px; text-align: center;">
+            <button id="finish-setup" class="btn-action" style="background: var(--primary); width: 100%;">
+                Activer GlowUp AI 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal pour lire la Politique de Confidentialité en détails -->
+    <div id="privacy-policy-modal" class="modal" style="display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10000; padding: 15px;">
+        <div class="modal-content" style="max-width: 600px; max-height: 80vh; overflow-y: auto; text-align: left; padding: 25px; gap: 15px; border-radius: 24px; position: relative;">
+            <div class="close-btn" id="close-privacy-policy" title="Fermer">
+                <i data-lucide="x"></i>
+            </div>
+            
+            <h2 style="color: var(--primary); font-size: 1.5rem; font-weight: 900; margin-bottom: 5px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="shield-check" style="color: var(--primary); width: 26px; height: 26px;"></i> Politique de Confidentialité
+            </h2>
+            <p style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 10px;">Dernière mise à jour : 17 mai 2026</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; font-size: 0.88rem; line-height: 1.6;">
+                <div>
+                    <h3 style="color: var(--secondary); font-size: 1rem; margin-bottom: 5px;">1. Protection et Respect</h3>
+                    <p style="opacity: 0.9;">GlowUp AI n'enregistre aucune photo de toi de façon permanente. Les analyses faciales ou d'objets sont traitées à la volée et immédiatement effacées.</p>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--secondary); font-size: 1rem; margin-bottom: 5px;">2. Confidentialité de l'IA</h3>
+                    <p style="opacity: 0.9;">Toutes les données de chat et analyses transitent via l'API sécurisée et chiffrée de Groq. Elles ne sont **JAMAIS** revendues à des fins publicitaires ni utilisées pour entraîner l'IA.</p>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--secondary); font-size: 1rem; margin-bottom: 5px;">3. Contrôle des données</h3>
+                    <p style="opacity: 0.9;">Tu restes maître de tes données. Tu peux purger ton historique et ta clé de l'appareil à tout moment via l'onglet Outils dans les paramètres.</p>
+                </div>
+            </div>
+            
+            <button id="close-privacy-policy-btn" class="btn-action" style="margin-top: 15px; background: var(--primary); width: 100%;">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <!-- En-tête de l'application -->
+    <header>
+        <h1>GlowUp AI</h1>
+        <p>Lifestyle, Style, Devoirs & Ami Virtuel ✨</p>
+    </header>
+
+    <!-- Conteneur de notifications Toast -->
+    <div id="toast-container"></div>
+
+    <main>
+        <!-- Grille du Teen Hub (9 Outils) -->
+        <section id="hub-view">
+            <div class="teen-hub-grid">
+                <!-- 1. GlowUp -->
+                <div class="hub-card" data-cat="glowup" style="--card-color: #ec4899; --card-shadow: rgba(236, 72, 153, 0.25);">
+                    <i data-lucide="sparkles"></i>
+                    <span>Glow Up</span>
+                </div>
+                <!-- 2. Healthy Food -->
+                <div class="hub-card" data-cat="healthy" style="--card-color: #10b981; --card-shadow: rgba(16, 185, 129, 0.25);">
+                    <i data-lucide="salad"></i>
+                    <span>Nourriture</span>
+                </div>
+                <!-- 3. Outfit Of The Day style -->
+                <div class="hub-card" data-cat="ootd" style="--card-color: #06b6d4; --card-shadow: rgba(6, 182, 212, 0.25);">
+                    <i data-lucide="shirt"></i>
+                    <span>Style OOTD</span>
+                </div>
+                <!-- 4. SOS Devoirs -->
+                <div class="hub-card" data-cat="devoirs" style="--card-color: #a855f7; --card-shadow: rgba(168, 85, 247, 0.25);">
+                    <i data-lucide="pencil"></i>
+                    <span>SOS Devoirs</span>
+                </div>
+                <!-- 5. Setup Gaming -->
+                <div class="hub-card" data-cat="setup" style="--card-color: #f59e0b; --card-shadow: rgba(245, 158, 11, 0.25);">
+                    <i data-lucide="gamepad-2"></i>
+                    <span>Setup Room</span>
+                </div>
+                <!-- 6. Fit Teen -->
+                <div class="hub-card" data-cat="fit" style="--card-color: #ef4444; --card-shadow: rgba(239, 68, 68, 0.25);">
+                    <i data-lucide="dumbbell"></i>
+                    <span>Fit Teen</span>
+                </div>
+                <!-- 7. Mood Music -->
+                <div class="hub-card" data-cat="music" style="--card-color: #ec4899; --card-shadow: rgba(236, 72, 153, 0.25);">
+                    <i data-lucide="music"></i>
+                    <span>Mood Music</span>
+                </div>
+                <!-- 8. Clean Hack -->
+                <div class="hub-card" data-cat="clean" style="--card-color: #14b8a6; --card-shadow: rgba(20, 184, 166, 0.25);">
+                    <i data-lucide="brush"></i>
+                    <span>Clean Hack</span>
+                </div>
+                <!-- 9. L'Ami Cool (Chat) -->
+                <div class="hub-card" data-cat="chat" style="--card-color: #3b82f6; --card-shadow: rgba(59, 130, 246, 0.25);">
+                    <i data-lucide="message-circle"></i>
+                    <span>Ami Virtuel</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cadre d'Analyse (Photo / Devoirs) -->
+        <section id="categories-view" style="display: none;">
+            <div class="main-card">
+                <div class="card-header-bar">
+                    <button class="back-arrow" id="back-to-hub" title="Retour au hub">
+                        <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+                    </button>
+                    <h3 id="category-title" style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">Outil d'Analyse</h3>
+                </div>
+
+                <p id="category-desc" style="font-size: 0.82rem; opacity: 0.7; margin-bottom: 15px; line-height: 1.4;">Prends une photo pour obtenir des conseils instantanés.</p>
+
+                <!-- Zone Photo -->
+                <div class="photo-zone" id="drop-zone">
+                    <div id="drop-text" style="text-align: center; padding: 20px;">
+                        <i data-lucide="camera" style="width: 45px; height: 45px; color: var(--text-muted); margin-bottom: 10px;"></i>
+                        <p style="font-size: 0.85rem; font-weight: 600;">Glisser ou cliquer pour ajouter une photo</p>
+                    </div>
+                    <img id="preview" alt="Aperçu">
+                </div>
+
+                <!-- Inputs Invisibles -->
+                <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
+                <input type="file" id="gallery-input" accept="image/*" style="display: none;">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+                    <button class="btn-secondary" id="trigger-camera" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="camera" style="width: 16px; height: 16px;"></i> Caméra
+                    </button>
+                    <button class="btn-secondary" id="trigger-gallery" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="image" style="width: 16px; height: 16px;"></i> Galerie
+                    </button>
+                </div>
+
+                <button class="btn-action" id="analyze-btn" disabled>
+                    <span id="btn-text">Analyser</span>
+                </button>
+            </div>
+
+            <!-- Zone de résultats d'analyse -->
+            <div id="results" class="main-card" style="display: none; border-color: var(--primary);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div class="result-header">
+                        <h2 id="result-title">⚡ Résultats</h2>
+                    </div>
+                    <button class="back-arrow" id="close-results" title="Masquer"><i data-lucide="eye-off" style="width: 16px; height: 16px;"></i></button>
+                </div>
+
+                <!-- 1. Résultat Standard (Texte Markdown) -->
+                <div id="standard-results" class="result-content"></div>
+
+                <!-- 2. Devoirs / Checklist / Notes scolaires -->
+                <div id="notes-results" style="display: none;">
+                    <h4 style="margin: 15px 0 8px 0; font-size: 0.9rem;">📝 Points clés / Étapes à suivre :</h4>
+                    <div id="checklist-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                </div>
+
+                <!-- 3. Nourriture saine (Recettes) -->
+                <div id="cuisine-results" style="display: none; margin-top: 15px;">
+                    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 14px; padding: 12px; margin-bottom: 12px;">
+                        <h4 style="color: #10b981; font-size: 0.9rem; font-weight: bold; margin-bottom: 4px;">🥑 Ingrédients détectés :</h4>
+                        <p id="detected-ingredients" style="font-size: 0.85rem; opacity: 0.9;"></p>
+                    </div>
+                    <button class="btn-action" id="generate-recipes-btn" style="background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+                        <i data-lucide="sparkles"></i> Proposer une recette healthy trendy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Chat avec l'Ami Virtuel (Ami Cool) -->
+            <div id="chat-results" style="display: none;">
+                <div class="result-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <h2>💬 Ton Ami Virtuel</h2>
+                        <p style="font-size: 0.78rem; opacity: 0.7;">Discute et parle comme avec un pote.</p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="call-ai" class="btn-mic premium-locked" style="width: 38px; height: 38px; background: var(--secondary); color: white;" title="Appeler l'IA">
+                            <i data-lucide="phone" style="width: 18px; height: 18px;"></i>
+                        </button>
+                        <button id="download-chat" class="btn-mic" style="width: 38px; height: 38px; background: var(--glass);" title="Télécharger le chat">
+                            <i data-lucide="download" style="width: 18px; height: 18px;"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="chat-messages" class="chat-container"></div>
+                <div class="chat-input-zone">
+                    <input type="text" id="chat-input" placeholder="Discuter...">
+                    <button id="send-chat"><i data-lucide="send" style="width: 16px; height: 16px;"></i></button>
+                </div>
+            </div>
+
+            <!-- Appel Vocal Companion -->
+            <div id="call-overlay" class="modal" style="display: none; flex-direction: column; align-items: center; justify-content: space-around; background: linear-gradient(to bottom, #090a0f, #16122c);">
+                <div style="text-align: center; margin-top: 50px;">
+                    <div style="width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--primary); padding: 4px; display: inline-block; animation: pulse 2s infinite;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=AmiCool" alt="IA Avatar" style="width: 100%; height: 100%; border-radius: 50%;">
+                    </div>
+                    <h2 style="color: white; margin-top: 20px; font-weight: 900;" id="call-status">Appel en cours...</h2>
+                    <p style="color: rgba(255,255,255,0.6);" id="call-timer">Ami Virtuel</p>
+                </div>
+
+                <div class="call-actions" style="display: flex; gap: 20px; margin-bottom: 50px;">
+                    <button id="mute-call" class="btn-mic" style="width: 60px; height: 60px; background: rgba(255,255,255,0.1); color: white; border-radius: 50%;">
+                        <i data-lucide="mic-off"></i>
+                    </button>
+                    <button id="end-call" class="btn-mic" style="width: 60px; height: 60px; background: #e94560; color: white; border-radius: 50%;">
+                        <i data-lucide="phone-off"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historique des diagnostics et look -->
+        <button class="btn-secondary" id="show-history" style="width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; padding: 12px;">
+            <i data-lucide="history" style="width: 16px; height: 16px;"></i> Historique récent
+        </button>
+
+        <div id="history-panel" style="display: none; margin-top: 20px;">
+            <div class="result-header" style="margin-bottom: 12px;">
+                <h2>📜 Tes analyses passées</h2>
+            </div>
+            <div id="history-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+    </main>
+
+    <!-- Déclencheur des Paramètres -->
+    <div class="settings-trigger" id="open-settings">
+        <i data-lucide="settings"></i>
+    </div>
+
+    <!-- Modale des Paramètres (Onglets compacts, sans barre de défilement) -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content" style="position: relative; max-width: 400px; padding: 20px; gap: 8px;">
+            <div class="modal-header" style="margin-bottom: 8px; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.3rem; font-weight: 900;">Configuration</h2>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div id="user-badge" class="user-badge" style="display: none; align-items: center; gap: 5px; background: var(--glass); padding: 4px 8px; border-radius: 10px;">
+                        <img id="user-avatar" src="" alt="Avatar" style="width: 18px; height: 18px; border-radius: 50%;">
+                        <span id="user-name" style="font-size: 0.75rem; font-weight: 700;">Joueur</span>
+                    </div>
+                    <div class="close-btn" id="close-modal-x" style="position: static;">
+                        <i data-lucide="x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglets de Navigation Paramètres -->
+            <div class="settings-tabs" style="display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--glass-border); padding-bottom: 8px;">
+                <button type="button" class="settings-tab-btn active" data-tab="ia" style="flex: 1; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--glass-border); background: var(--primary); color: white; font-weight: 800; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s;">
+                    <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i> IA & Style
+                </button>
+                <button type="button" class="settings-tab-btn" data-tab="compte" style="flex: 1; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--glass-border); background: var(--glass); color: var(--text-muted); font-weight: 800; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s;">
+                    <i data-lucide="user" style="width: 13px; height: 13px;"></i> Compte
+                </button>
+                <button type="button" class="settings-tab-btn" data-tab="outils" style="flex: 1; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--glass-border); background: var(--glass); color: var(--text-muted); font-weight: 800; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s;">
+                    <i data-lucide="wrench" style="width: 13px; height: 13px;"></i> Outils
+                </button>
+            </div>
+
+            <!-- Contenu Onglet 1: IA & Thème -->
+            <div id="tab-content-ia" class="settings-tab-content">
+                <div class="settings-section" style="margin-bottom: 8px;">
+                    <h3>⚙️ Clé API Groq</h3>
+                    <input type="password" id="api-key-input" placeholder="gsk_..." style="margin: 2px 0 0 0; padding: 8px 10px; font-size: 0.85rem;">
+                </div>
+                
+                <div class="settings-section" style="margin-bottom: 8px;">
+                    <h3>🌙 Thème & Fond</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px;">
+                        <button type="button" id="theme-toggle" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 8px; font-size: 0.8rem; border-radius: 10px;">
+                            <i data-lucide="moon" style="width: 14px; height: 14px;"></i> <span>Thème</span>
+                        </button>
+                        <label class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin: 0; padding: 8px; font-size: 0.8rem; border-radius: 10px;">
+                            <i data-lucide="image" style="width: 14px; height: 14px;"></i> Fond
+                            <input type="file" id="bg-upload" accept="image/*" style="display: none;">
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section" style="margin-bottom: 4px;">
+                    <h3>🗣️ Voix de l'IA (Appels)</h3>
+                    <select id="voice-select" style="width: 100%; padding: 8px 10px !important; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text); outline: none; cursor: pointer; font-size: 0.85rem; margin-top: 2px;"></select>
+                </div>
+            </div>
+
+            <!-- Contenu Onglet 2: Compte -->
+            <div id="tab-content-compte" class="settings-tab-content" style="display: none;">
+                <div class="settings-section" style="margin-bottom: 10px;">
+                    <h3>⭐ Statut du Compte</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: var(--glass); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--glass-border); gap: 10px; margin-top: 2px;">
+                        <span id="account-status-label" style="font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; gap: 5px;">
+                            <span style="color: var(--text-muted)">Membre :</span> Gratuit
+                        </span>
+                        <button type="button" id="upgrade-btn-settings" class="btn-action" style="padding: 5px 10px; font-size: 0.7rem; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; border-radius: 6px; font-weight: 800; cursor: pointer; flex: none;">👑 Premium</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>🔑 Mon Compte</h3>
+                    <div id="login-view" style="margin-top: 2px;">
+                        <input type="text" id="pseudo-input" placeholder="Pseudo" style="margin: 0 0 6px 0; padding: 8px 10px; font-size: 0.85rem;">
+                        <div style="position: relative; width: 100%;">
+                            <input type="password" id="password-input" placeholder="Mot de passe" style="padding-right: 40px; margin: 0 0 8px 0; padding: 8px 10px; font-size: 0.85rem;">
+                            <button type="button" id="toggle-password" class="btn-icon" style="position: absolute; right: 10px; top: 12px; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0;">
+                                <i data-lucide="eye" style="width: 15px; height: 15px;"></i>
+                            </button>
+                        </div>
+                        <button type="button" class="btn-action" id="login-btn" style="background: var(--primary); padding: 8px 12px; font-size: 0.82rem; width: 100%; border-radius: 10px;">Se connecter / S'inscrire</button>
+                    </div>
+                    <div id="logged-view" style="display: none; margin-top: 4px;">
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;">Connecté en tant que <strong id="logged-pseudo"></strong></p>
+                        <button type="button" class="btn-secondary" id="logout-btn" style="margin: 0; padding: 8px 12px; font-size: 0.82rem; color: #f43f5e; border-radius: 10px; width: 100%;">Déconnexion</button>
+                    </div>
+                    <p id="auth-error" style="color: #f43f5e; font-size: 0.72rem; margin-top: 4px; display: none;"></p>
+                </div>
+            </div>
+
+            <!-- Contenu Onglet 3: Outils -->
+            <div id="tab-content-outils" class="settings-tab-content" style="display: none;">
+                <div class="settings-section" style="display: flex; flex-direction: column; gap: 6px;">
+                    <h3>🛠️ Maintenance & Légal</h3>
+                    <button type="button" class="btn-secondary" id="settings-view-privacy" style="width: 100%; color: var(--primary); border-color: var(--primary); margin: 2px 0 0 0; padding: 8px 10px; font-size: 0.82rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> Politique de Confidentialité
+                    </button>
+                    <button type="button" class="btn-secondary" id="run-diagnostic" style="width: 100%; color: var(--secondary); border-color: var(--secondary); margin: 0; padding: 8px 10px; font-size: 0.82rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="activity" style="width: 14px; height: 14px;"></i> Lancer un Diagnostic
+                    </button>
+                    <button type="button" class="btn-secondary" id="reset-app" style="width: 100%; color: var(--accent); border-color: var(--accent); opacity: 0.8; margin: 0; padding: 8px 10px; font-size: 0.82rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="refresh-ccw" style="width: 14px; height: 14px;"></i> Réinitialiser l'application
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actions du bas -->
+            <div style="margin-top: 8px; display: flex; gap: 8px; border-top: 1px solid var(--glass-border); padding-top: 8px;">
+                <button type="button" class="btn-action" id="save-key" style="background: var(--accent); flex: 1; padding: 8px 12px; font-size: 0.85rem; border-radius: 10px;">Enregistrer</button>
+                <button type="button" class="btn-action" id="close-modal" style="background: var(--glass); color: var(--text); flex: 1; padding: 8px 12px; font-size: 0.85rem; border-radius: 10px;">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Premium -->
+    <div class="modal" id="premium-modal" style="z-index: 11000;">
+        <div class="modal-content" style="text-align: center; gap: 15px; position: relative; max-width: 360px;">
+            <div class="close-btn" id="close-premium" style="top: 15px; right: 15px;">
+                <i data-lucide="x"></i>
+            </div>
+            <i data-lucide="crown" style="width: 60px; height: 60px; color: #f59e0b; margin: 20px auto 5px; filter: drop-shadow(0 0 10px #f59e0b);"></i>
+            <h2 style="font-weight: 900; font-size: 1.6rem;">Passe à la Vitesse Supérieure ! 👑</h2>
+            <p style="font-size: 0.85rem; opacity: 0.8; line-height: 1.5;">
+                Déverrouille les appels vocaux interactifs avec ton Ami Virtuel et personnalise ton application avec tes propres fonds d'écran !
+            </p>
+            <div style="background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; border-radius: 12px; padding: 12px; text-align: left; font-size: 0.8rem; font-weight: 600;">
+                ⭐ Accès instantané aux appels vocaux<br>
+                ⭐ Upload de fonds d'écrans personnalisés<br>
+                ⭐ Statut Premium à vie (Simulé gratuit)
+            </div>
+            <button class="btn-action" id="buy-premium-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 15px rgba(245,158,11,0.4);">
+                Devenir Premium Gratuitement !
+            </button>
+        </div>
+    </div>
+
+    <!-- Script principal de logique -->
+    <script src="app.js"></script>
+</body>
+</html>

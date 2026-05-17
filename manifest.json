@@ -1,0 +1,22 @@
+{
+  "name": "GlowUp AI",
+  "short_name": "GlowUp AI",
+  "description": "L'assistant lifestyle, beauté, alimentation et style pour ados",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0e15",
+  "theme_color": "#ec4899",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/png?seed=GlowUpAI&size=192",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/png?seed=GlowUpAI&size=512",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
